@@ -1,17 +1,18 @@
 use std::io;
 use std::cmp::Ordering;
 use std::collections::HashMap;
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug)]
+#[derive(Debug, Copy, Serialize, Deserialize)]
 struct ConfigHash {
     drv : String,
     out : String,
 }
 impl ConfigHash{
-    fn new (drv : &str, out: &str) -> ConfigHash {
+    fn new (drv : String, out: String) -> ConfigHash {
         ConfigHash {
-             drv: drv.to_string(), 
-             out: out.to_string()
+             drv,
+             out
         }
     }
     fn copy(&self) -> Self {
@@ -23,7 +24,7 @@ impl ConfigHash{
 }
 
 
-#[derive(Debug)]
+#[derive(Debug, Serialize, Deserialize)]
 enum Status {
     Running (ConfigHash),
     Pending (ConfigHash, ConfigHash),
@@ -32,20 +33,20 @@ enum Status {
 }
 
 
-#[derive(Debug)]
+#[derive(Debug, Serialize, Deserialize)]
 enum Command {
     Idle,
     SwitchTo (ConfigHash),
     Commit (ConfigHash),
 }
 
-#[derive(Debug)]
+#[derive(Debug, Serialize, Deserialize)]
 enum VMMessage {
     Ping (Status),
     Ack (Command, Status),
 }
 
-#[derive(Debug)]
+#[derive(Debug, Serialize, Deserialize)]
 struct Manifest {
     version : ConfigHash,
     vms : HashMap <String, ConfigHash>,
@@ -65,4 +66,7 @@ fn main() {
     };
     println!("status = {status:?}");
     println!("manifest = {manifest:?}");
+    
+    let manifest_json = serde_json::to_string(&manifest).unwrap();
+    println!("manifest = {manifest_json}");
 }
